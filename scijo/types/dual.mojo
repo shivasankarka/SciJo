@@ -305,14 +305,14 @@ def variable2[T: Numeric](x: T) -> Dual[Dual[T]]:
 
 @inline(.always)
 def deriv[
-    func: def[T: Numeric](T) thin -> T,
-    dtype: DType = DType.float64,
-](x: Scalar[dtype]) -> Scalar[dtype] where dtype.is_floating_point():
+    func: def[U: Numeric](U) thin -> U,
+    T: Numeric,
+](x: T) -> T:
     """Computes the exact first derivative `func'(x)` via forward-mode AD.
 
     Parameters:
-        func: A `Numeric`-generic scalar function `def[T: Numeric](T) -> T`.
-        dtype: Floating-point scalar dtype (defaults to `DType.float64`).
+        func: A `Numeric`-generic scalar function `def[U: Numeric](U) -> U`.
+        T: A `Numeric` type (e.g., `Float64`, `Float32`, `SIMD`, `DoubleFloat`).
 
     Args:
         x: The point at which to differentiate `func`.
@@ -320,21 +320,19 @@ def deriv[
     Returns:
         `func'(x)`.
     """
-    return func(Dual[Scalar[dtype]](x, Scalar[dtype](1.0))).deriv
+    return func(variable(x)).deriv
 
 
 @inline(.always)
 def value_and_deriv[
-    func: def[T: Numeric](T) thin -> T,
-    dtype: DType = DType.float64,
-](x: Scalar[dtype]) -> Tuple[
-    Scalar[dtype], Scalar[dtype]
-] where dtype.is_floating_point():
+    func: def[U: Numeric](U) thin -> U,
+    T: Numeric,
+](x: T) -> Tuple[T, T]:
     """Computes `(func(x), func'(x))` in a single forward-mode AD pass.
 
     Parameters:
-        func: A `Numeric`-generic scalar function `def[T: Numeric](T) -> T`.
-        dtype: Floating-point scalar dtype (defaults to `DType.float64`).
+        func: A `Numeric`-generic scalar function `def[U: Numeric](U) -> U`.
+        T: A `Numeric` type (e.g., `Float64`, `Float32`, `SIMD`, `DoubleFloat`).
 
     Args:
         x: The point at which to evaluate and differentiate `func`.
@@ -342,21 +340,21 @@ def value_and_deriv[
     Returns:
         A tuple `(func(x), func'(x))`.
     """
-    var res = func(Dual[Scalar[dtype]](x, Scalar[dtype](1.0)))
+    var res = func(variable(x))
     return (res.value, res.deriv)
 
 
 @inline(.always)
 def deriv2[
-    func: def[T: Numeric](T) thin -> T,
-    dtype: DType = DType.float64,
-](x: Scalar[dtype]) -> Scalar[dtype] where dtype.is_floating_point():
+    func: def[U: Numeric](U) thin -> U,
+    T: Numeric,
+](x: T) -> T:
     """Computes the exact second derivative `func''(x)` via nested forward-mode
     AD.
 
     Parameters:
-        func: A `Numeric`-generic scalar function `def[T: Numeric](T) -> T`.
-        dtype: Floating-point scalar dtype (defaults to `DType.float64`).
+        func: A `Numeric`-generic scalar function `def[U: Numeric](U) -> U`.
+        T: A `Numeric` type (e.g., `Float64`, `Float32`, `SIMD`, `DoubleFloat`).
 
     Args:
         x: The point at which to differentiate `func` twice.
@@ -364,24 +362,20 @@ def deriv2[
     Returns:
         `func''(x)`.
     """
-    var inner = Dual[Scalar[dtype]](x, Scalar[dtype](1.0))
-    var outer_deriv = Dual[Scalar[dtype]].one()
-    return func(Dual[Dual[Scalar[dtype]]](inner^, outer_deriv^)).deriv.deriv
+    return func(variable2(x)).deriv.deriv
 
 
 @inline(.always)
 def value_deriv_deriv2[
-    func: def[T: Numeric](T) thin -> T,
-    dtype: DType = DType.float64,
-](x: Scalar[dtype]) -> Tuple[
-    Scalar[dtype], Scalar[dtype], Scalar[dtype]
-] where dtype.is_floating_point():
+    func: def[U: Numeric](U) thin -> U,
+    T: Numeric,
+](x: T) -> Tuple[T, T, T]:
     """Computes `(func(x), func'(x), func''(x))` in a single nested
     forward-mode AD pass.
 
     Parameters:
-        func: A `Numeric`-generic scalar function `def[T: Numeric](T) -> T`.
-        dtype: Floating-point scalar dtype (defaults to `DType.float64`).
+        func: A `Numeric`-generic scalar function `def[U: Numeric](U) -> U`.
+        T: A `Numeric` type (e.g., `Float64`, `Float32`, `SIMD`, `DoubleFloat`).
 
     Args:
         x: The point at which to evaluate and differentiate `func`.
@@ -389,7 +383,5 @@ def value_deriv_deriv2[
     Returns:
         A tuple `(func(x), func'(x), func''(x))`.
     """
-    var inner = Dual[Scalar[dtype]](x, Scalar[dtype](1.0))
-    var outer_deriv = Dual[Scalar[dtype]].one()
-    var res = func(Dual[Dual[Scalar[dtype]]](inner^, outer_deriv^))
+    var res = func(variable2(x))
     return (res.value.value, res.deriv.value, res.deriv.deriv)

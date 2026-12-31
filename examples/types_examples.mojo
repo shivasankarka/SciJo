@@ -72,12 +72,12 @@ def functional_ad_wrappers() raises:
     )
     print("=" * 80)
 
-    print("deriv[f](3.0)    =", deriv[f](3.0), " (expect 16.0)")
-    print("deriv2[f](3.0)   =", deriv2[f](3.0), " (expect 14.0)")
+    print("deriv[f](3.0)    =", deriv[f](Float64(3.0)), " (expect 16.0)")
+    print("deriv2[f](3.0)   =", deriv2[f](Float64(3.0)), " (expect 14.0)")
 
     var val: Float64
     var df: Float64
-    val, df = value_and_deriv[f](3.0)
+    val, df = value_and_deriv[f](Float64(3.0))
     print("value_and_deriv  =", val, ",", df, " (expect 7.0 , 16.0)")
 
     var v32: Float32

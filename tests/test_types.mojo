@@ -695,7 +695,6 @@ def test_functional_ad_wrappers() raises:
     # cubic_function(x) = x^3 - 2x^2 + x - 5
     # f(3) = 7, f'(3) = 16, f''(3) = 14
     assert_almost_equal(deriv[cubic_function](Float64(3.0)), 16.0)
-    assert_almost_equal(deriv[cubic_function](3.0), 16.0)
     assert_almost_equal(
         Float64(deriv[cubic_function](Float32(3.0))), 16.0, atol=1e-5
     )
@@ -713,7 +712,6 @@ def test_functional_ad_wrappers() raises:
     assert_almost_equal(Float64(d32), 16.0, atol=1e-5)
 
     assert_almost_equal(deriv2[cubic_function](Float64(3.0)), 14.0)
-    assert_almost_equal(deriv2[cubic_function](3.0), 14.0)
     assert_almost_equal(
         Float64(deriv2[cubic_function](Float32(3.0))), 14.0, atol=1e-5
     )
@@ -738,7 +736,7 @@ def test_functional_ad_wrappers() raises:
     var s: Float64
     var ds: Float64
     var d2s: Float64
-    s, ds, d2s = value_deriv_deriv2[sin_function](0.7)
+    s, ds, d2s = value_deriv_deriv2[sin_function](Float64(0.7))
     assert_almost_equal(s, sin(0.7))
     assert_almost_equal(ds, cos(0.7))
     assert_almost_equal(d2s, -sin(0.7))
