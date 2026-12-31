@@ -553,14 +553,14 @@ def test_complex_float32_extremes() raises:
 
 
 def test_dual_constant_derivative() raises:
-    var x = variable(2.0)
+    var x = variable(Float64(2.0))
     var result = constant_function(x)
     assert_almost_equal(result.value, 5.0, msg="F(2) = 5")
     assert_almost_equal(result.deriv, 0.0, msg="f'(x) = 0")
 
 
 def test_dual_linear_derivative() raises:
-    var x = variable(1.5)
+    var x = variable(Float64(1.5))
     var result = linear_function(x)
     assert_almost_equal(result.value, 3.0 * 1.5 + 2.0, msg="F(1.5)")
     assert_almost_equal(result.deriv, 3.0, msg="f'(x) = 3")
@@ -587,12 +587,12 @@ def test_dual_cubic_derivative() raises:
 
 
 def test_dual_trigonometric_derivatives() raises:
-    var x_sin = variable(0.5)
+    var x_sin = variable(Float64(0.5))
     var result_sin = sin_function(x_sin)
     assert_almost_equal(result_sin.value, sin(0.5), msg="sin(0.5)")
     assert_almost_equal(result_sin.deriv, cos(0.5), msg="d/dx sin(x) = cos(x)")
 
-    var x_cos = variable(1.0)
+    var x_cos = variable(Float64(1.0))
     var result_cos = cos_function(x_cos)
     assert_almost_equal(result_cos.value, cos(1.0), msg="cos(1.0)")
     assert_almost_equal(
@@ -601,7 +601,7 @@ def test_dual_trigonometric_derivatives() raises:
 
 
 def test_dual_exponential_derivative() raises:
-    var x = variable(1.0)
+    var x = variable(Float64(1.0))
     var result = exp_function(x)
     assert_almost_equal(result.value, exp(1.0), msg="exp(1)")
     assert_almost_equal(result.deriv, exp(1.0), msg="d/dx exp(x) = exp(x)")
@@ -632,25 +632,25 @@ def test_dual_erf_erfc_abs_derivatives() raises:
         )
 
     # abs derivative
-    var pos = variable(3.0).abs()
+    var pos = variable(Float64(3.0)).abs()
     assert_equal(pos.value, 3.0)
     assert_equal(pos.deriv, 1.0)
 
-    var neg = variable(-3.0).abs()
+    var neg = variable(Float64(-3.0)).abs()
     assert_equal(neg.value, 3.0)
     assert_equal(neg.deriv, -1.0)
 
     # copysign derivative
-    var cs_flip = variable(3.0).copysign(Dual[Float64].constant(-1.0))
+    var cs_flip = variable(Float64(3.0)).copysign(Dual[Float64].constant(-1.0))
     assert_equal(cs_flip.value, -3.0)
     assert_equal(cs_flip.deriv, -1.0)
 
-    var cs_same = variable(-3.0).copysign(Dual[Float64].constant(-1.0))
+    var cs_same = variable(Float64(-3.0)).copysign(Dual[Float64].constant(-1.0))
     assert_equal(cs_same.value, -3.0)
     assert_equal(cs_same.deriv, 1.0)
 
     # floor/ceil/trunc have zero derivative
-    var x = variable(2.7)
+    var x = variable(Float64(2.7))
     assert_equal(x.floor().value, 2.0)
     assert_equal(x.floor().deriv, 0.0)
     assert_equal(x.ceil().value, 3.0)

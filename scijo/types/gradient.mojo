@@ -339,16 +339,14 @@ struct Gradient[N: Int, Inner: Numeric](
 @inline(.always)
 def seed_gradient[
     N: Int,
-    dtype: DType = DType.float64,
-](x: Array[Scalar[dtype], N]) -> Array[
-    Gradient[N, Scalar[dtype]], N
-] where dtype.is_floating_point():
+    T: Numeric,
+](x: Array[T, N]) -> Array[Gradient[N, T], N]:
     """Seeds an `N`-element input vector `x` as `N` independent `Gradient`
     variables with identity tangent matrix.
 
     Parameters:
         N: Number of independent variables.
-        dtype: Floating-point scalar dtype (defaults to `DType.float64`).
+        T: A `Numeric` type (e.g., `Float64`, `Float32`, `SIMD`, `DoubleFloat`).
 
     Args:
         x: Input point `[x_0, ..., x_{N-1}]`.
@@ -357,11 +355,9 @@ def seed_gradient[
         An `Array` where element `i` has value `x[i]` and tangent
         vector `e_i` (1 at index `i`, 0 elsewhere).
     """
-    var seeded = Array[Gradient[N, Scalar[dtype]], N](
-        fill=Gradient[N, Scalar[dtype]].constant(0.0)
-    )
+    var seeded = Array[Gradient[N, T], N](fill=Gradient[N, T].constant(0.0))
     comptime for i in range(N):
-        seeded[i] = Gradient[N, Scalar[dtype]].variable(i, x[i])
+        seeded[i] = Gradient[N, T].variable(i, x[i])
     return seeded^
 
 

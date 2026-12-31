@@ -265,48 +265,42 @@ struct Dual[Inner: Numeric](
 # ===----------------------------------------------------------------------=== #
 
 
-def variable[
-    dtype: DType = DType.float64
-](x: Scalar[dtype]) -> Dual[Scalar[dtype]] where dtype.is_floating_point():
+def variable[T: Numeric](x: T) -> Dual[T]:
     """`x`, ready to track a first derivative.
 
-    Shorthand for `Dual[Scalar[dtype]](x, 1)`.
+    Shorthand for `Dual[T](x, T.one())`.
 
     Parameters:
-        dtype: Floating-point scalar dtype (defaults to `DType.float64`).
+        T: A `Numeric` type (e.g., `Float64`, `Float32`, `SIMD`, `DoubleFloat`).
 
     Args:
         x: The point at which to seed the derivative.
 
     Returns:
-        `x` wrapped as a `Dual[Scalar[dtype]]` with derivative `1`.
+        `x` wrapped as a `Dual[T]` with derivative `1`.
     """
-    return Dual[Scalar[dtype]](x, Scalar[dtype](1.0))
+    return Dual[T](x, T.one())
 
 
-def variable2[
-    dtype: DType = DType.float64
-](x: Scalar[dtype]) -> Dual[
-    Dual[Scalar[dtype]]
-] where dtype.is_floating_point():
+def variable2[T: Numeric](x: T) -> Dual[Dual[T]]:
     """`x`, ready to track both the first and second derivative in one call.
 
-    Shorthand for `Dual[Dual[Scalar[dtype]]]`: seeds the inner `Dual` at `x`
+    Shorthand for `Dual[Dual[T]]`: seeds the inner `Dual` at `x`
     and the outer `Dual` at `1`, so `f(variable2(x)).deriv.deriv` is
     `f''(x)` with no manual wiring.
 
     Parameters:
-        dtype: Floating-point scalar dtype (defaults to `DType.float64`).
+        T: A `Numeric` type (e.g., `Float64`, `Float32`, `SIMD`, `DoubleFloat`).
 
     Args:
         x: The point at which to seed the derivatives.
 
     Returns:
-        `x` wrapped as a nested `Dual[Dual[Scalar[dtype]]]`.
+        `x` wrapped as a nested `Dual[Dual[T]]`.
     """
-    var inner = Dual[Scalar[dtype]](x, Scalar[dtype](1.0))
-    var outer_deriv = Dual[Scalar[dtype]].one()
-    return Dual[Dual[Scalar[dtype]]](inner^, outer_deriv^)
+    var inner = Dual[T](x, T.one())
+    var outer_deriv = Dual[T].one()
+    return Dual[Dual[T]](inner^, outer_deriv^)
 
 
 @inline(.always)

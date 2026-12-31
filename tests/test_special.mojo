@@ -137,8 +137,8 @@ def test_gamma_reflection_poles() raises:
     assert_true(lngamma(Float32(0.0)) == inf[f32]())
     assert_true(lngamma(Float32(-1.0)) == inf[f32]())
     assert_almost_equal(gamma(Float64(-0.5)), -2.0 * sqrt(pi))
-    assert_true(isnan(gamma(variable(-2.0)).value))
-    assert_true(lngamma(variable(-2.0)).value == inf[f64]())
+    assert_true(isnan(gamma(variable(Float64(-2.0))).value))
+    assert_true(lngamma(variable(Float64(-2.0))).value == inf[f64]())
 
 
 def test_gamma_stays_finite_when_lanczos_power_overflows() raises:
@@ -334,7 +334,7 @@ def test_negative_recurrence_orders() raises:
         assert_true(isnan(bessel_yn(n, Float64(1.0))))
         assert_true(isnan(bessel_kn(n, Float32(1.0))))
 
-    var x = variable(0.5)
+    var x = variable(Float64(0.5))
     assert_true(isnan(legendre(-1, x).value))
     assert_true(isnan(bessel_jn(-1, x).value))
     assert_true(isnan(bessel_in(-1, x).value))
@@ -630,7 +630,7 @@ def test_dual_incomplete_gamma_tail_derivative() raises:
     assert_almost_equal(p.deriv, expected, atol=2e-6)
     assert_almost_equal(q.deriv, -expected, atol=2e-6)
 
-    var q64 = gamma_incc(Dual[Float64].constant(2.0), variable(4.0))
+    var q64 = gamma_incc(Dual[Float64].constant(2.0), variable(Float64(4.0)))
     assert_almost_equal(q64.deriv, -4.0 * exp(-4.0), atol=1e-13)
 
 
