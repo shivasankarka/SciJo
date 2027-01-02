@@ -724,7 +724,7 @@ def test_cubic_spline_struct() raises:
     for i in range(x.size):
         y.itemset(i, sin(x.item(i)))
 
-    var cs = CubicSpline(x, y)
+    var cs = CubicSpline(x, y, bc_type="natural")
 
     var py_x = np.linspace(0.0, 10.0, 11)
     var py_y = np.sin(py_x)
@@ -837,7 +837,7 @@ def test_cubic_spline_at_knots() raises:
     """CubicSpline must reproduce exact data values at the knot points."""
     var x = nm.array[nm.f64]([0.0, 1.0, 2.0, 3.0], [4])
     var y = nm.array[nm.f64]([0.0, 1.0, 4.0, 9.0], [4])
-    var cs = CubicSpline(x, y)
+    var cs = CubicSpline(x, y, bc_type="natural")
 
     for i in range(x.size):
         assert_almost_equal(
@@ -852,7 +852,7 @@ def test_cubic_spline_n2() raises:
     """CubicSpline degenerates to linear interpolation for n=2 points."""
     var x = nm.array[nm.f64]([0.0, 1.0], [2])
     var y = nm.array[nm.f64]([0.0, 1.0], [2])
-    var cs = CubicSpline(x, y)
+    var cs = CubicSpline(x, y, bc_type="natural")
     assert_almost_equal(
         cs(Scalar[nm.f64](0.5)),
         0.5,
